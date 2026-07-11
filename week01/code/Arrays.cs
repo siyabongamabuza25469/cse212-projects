@@ -58,6 +58,6 @@ public static class Arrays
         // Step 4: Insert the saved elements at the beginning of the list
         data.InsertRange(0, tailSegment);
 
-        // Step 5 done: list modified in-place
+        
     }
 }
