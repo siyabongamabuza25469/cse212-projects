@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 public static class Arrays
 {
     /// <summary>
@@ -8,12 +11,22 @@ public static class Arrays
     /// <returns>array of doubles that are the multiples of the supplied number</returns>
     public static double[] MultiplesOf(double number, int length)
     {
-        // TODO Problem 1 Start
-        // Remember: Using comments in your program, write down your process for solving this problem
-        // step by step before you write the code. The plan should be clear enough that it could
-        // be implemented by another person.
+        // Plan:
+        // 1. Create a new array of doubles with size `length`.
+        // 2. Use a for loop to iterate from 0 to length-1.
+        // 3. For each index i, calculate the multiple as number * (i + 1).
+        //    - We use (i + 1) because the first multiple is number itself (1 * number).
+        // 4. Assign this value to the i-th position in the array.
+        // 5. After the loop end, return the filled array.
 
-        return []; // replace this return statement with your own
+        double[] multiples = new double[length]; // Step 1
+
+        for (int i = 0; i < length; i++) // Step 2
+        {
+            multiples[i] = number * (i + 1); // Step 3 and 4
+        }
+
+        return multiples; // Step 5
     }
 
     /// <summary>
@@ -25,9 +38,26 @@ public static class Arrays
     /// </summary>
     public static void RotateListRight(List<int> data, int amount)
     {
-        // TODO Problem 2 Start
-        // Remember: Using comments in your program, write down your process for solving this problem
-        // step by step before you write the code. The plan should be clear enough that it could
-        // be implemented by another person.
+        // Plan:
+        // 1. Find the split index where rotation happens. Since we are rotating right by 'amount', 
+        //    the list segment to move to front is the last 'amount' elements.
+        // 2. Use GetRange to get the last 'amount' elements from the list.
+        // 3. Remove those last 'amount' elements from the original list.
+        // 4. Insert the saved elements at the beginning of the list using InsertRange.
+        // 5. The list is now rotated right by 'amount'.
+
+        // Step 1: Calculate start index for the slice to move
+        int startIndex = data.Count - amount;
+
+        // Step 2: Get the last 'amount' elements
+        List<int> tailSegment = data.GetRange(startIndex, amount);
+
+        // Step 3: Remove the last 'amount' elements from original list
+        data.RemoveRange(startIndex, amount);
+
+        // Step 4: Insert the saved elements at the beginning of the list
+        data.InsertRange(0, tailSegment);
+
+        // Step 5 done: list modified in-place
     }
 }
