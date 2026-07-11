@@ -9,8 +9,31 @@ public static class ArraySelector
         Console.WriteLine("<int[]>{" + string.Join(", ", intResult) + "}"); // <int[]>{1, 2, 3, 2, 4, 4, 6, 8, 10, 5}
     }
 
-    private static int[] ListSelector(int[] list1, int[] list2, int[] select)
+
+
+private static int[] ListSelector(int[] list1, int[] list2, int[] select)
+{
+    int[] result = new int[select.Length];
+    int idx1 = 0, idx2 = 0;
+    
+    for (int i = 0; i < select.Length; i++)
     {
-        return [];
+        if (select[i] == 1)
+        {
+            result[i] = list1[idx1];
+            idx1++;
+        }
+        else if (select[i] == 2)
+        {
+            result[i] = list2[idx2];
+            idx2++;
+        }
+        else
+        {
+            throw new ArgumentException("Selector array must contain only 1 or 2");
+        }
     }
+    
+    return result;
+}
 }
