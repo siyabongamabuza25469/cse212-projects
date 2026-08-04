@@ -1,5 +1,110 @@
+using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System.Text.Json; // Requires System.Text.Json NuGet package
+
 public class FeatureCollection
 {
-    // TODO Problem 5 - ADD YOUR CODE HERE
-    // Create additional classes as necessary
+    public string type { get; set; }
+    public Metadata metadata { get; set; }
+    public List<Feature> features { get; set; }
+    public List<double> bbox { get; set; }
+}
+
+public class Metadata
+{
+    public long generated { get; set; }
+    public string url { get; set; }
+    public string title { get; set; }
+    public int status { get; set; }
+    public string api { get; set; }
+    public int count { get; set; }
+}
+
+public class Feature
+{
+    public string type { get; set; }
+    public Properties properties { get; set; }
+    public Geometry geometry { get; set; }
+    public string id { get; set; }
+}
+
+public class Properties
+{
+    public double? mag { get; set; }
+    public string place { get; set; }
+    public long time { get; set; }
+    public long updated { get; set; }
+    public int tz { get; set; }
+    public string url { get; set; }
+    public string detail { get; set; }
+    public int? felt { get; set; }
+    public double? cdi { get; set; }
+    public double? mmi { get; set; }
+    public string alert { get; set; }
+    public string status { get; set; }
+    public int tsunami { get; set; }
+    public int sig { get; set; }
+    public string net { get; set; }
+    public string code { get; set; }
+    public string ids { get; set; }
+    public string sources { get; set; }
+    public string types { get; set; }
+    public int? nst { get; set; }
+    public double? dmin { get; set; }
+    public double? rms { get; set; }
+    public double? gap { get; set; }
+    public string magType { get; set; }
+    public string type { get; set; }
+    public string title { get; set; }
+}
+
+public class Geometry
+{
+    public string type { get; set; }
+    public List<double> coordinates { get; set; }
+}
+
+namespace MyProject
+{
+    public static class SetsAndMaps
+    {
+        /// <summary>
+        /// Synchronous wrapper that calls the asynchronous EarthquakeDailySummaryAsync method.
+        /// </summary>
+        public static string[] EarthquakeDailySummary()
+        {
+            return EarthquakeDailySummaryAsync().GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Asynchronously fetches earthquake data and returns an array of formatted summary strings.
+        /// </summary>
+        private static async Task<string[]> EarthquakeDailySummaryAsync()
+        {
+            const string url = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson";
+
+            using HttpClient client = new HttpClient();
+            var response = await client.GetStringAsync(url);
+
+            var data = JsonSerializer.Deserialize<FeatureCollection>(response);
+
+            var summaries = new List<string>();
+
+            if (data?.features != null)
+            {
+                foreach (var feature in data.features)
+                {
+                    string place = feature.properties?.place ?? "Unknown location";
+                    double? mag = feature.properties?.mag;
+                    string magStr = mag.HasValue ? mag.Value.ToString("0.0") : "N/A";
+
+                    summaries.Add($"{place} - Mag {magStr}");
+                }
+            }
+
+            return summaries.ToArray();
+        }
+    }
 }

@@ -1,35 +1,83 @@
-/// <summary>
-/// A basic implementation of a Queue
-/// </summary>
-public class PersonQueue
+using System;
+using System.Collections.Generic;
+
+namespace TakingTurns
 {
-    private readonly List<Person> _queue = new();
-
-    public int Length => _queue.Count;
-
-    /// <summary>
-    /// Add a person to the queue
-    /// </summary>
-    /// <param name="person">The person to add</param>
-    public void Enqueue(Person person)
+    public class PersonQueue
     {
-        _queue.Insert(0, person);
-    }
+        // Internal class to hold person and priority
+        private class PriorityEntry : IComparable<PriorityEntry>
+        {
+            public Person Person { get; }
+            public int Priority { get; }
 
-    public Person Dequeue()
-    {
-        var person = _queue[0];
-        _queue.RemoveAt(0);
-        return person;
-    }
+            public PriorityEntry(Person person, int priority)
+            {
+                Person = person;
+                Priority = priority;
+            }
 
-    public bool IsEmpty()
-    {
-        return Length == 0;
-    }
+            // Sorting by Priority ascending (lower number = higher priority)
+            public int CompareTo(PriorityEntry other)
+            {
+                if (other == null) return -1;
+                return Priority.CompareTo(other.Priority);
+            }
+        }
 
-    public override string ToString()
-    {
-        return $"[{string.Join(", ", _queue)}]";
+        private readonly List<PriorityEntry> _list = new();
+
+        public int Length => _list.Count;
+
+        /// <summary>
+        /// Adds a person with a given priority and turns.
+        /// Lower integer priority means higher priority.
+        /// </summary>
+        public void AddPerson(string name, int turns, int priority)
+        {
+            var person = new Person(name, turns);
+            var entry = new PriorityEntry(person, priority);
+
+            // Insert in sorted order (priority ascending)
+            int index = _list.BinarySearch(entry);
+            if (index < 0) index = ~index; // BinarySearch returns complement if not found
+            _list.Insert(index, entry);
+        }
+
+        /// <summary>
+        /// Returns the next person with highest priority (lowest priority number).
+        /// Decrements turns unless infinite (turns <= 0).
+        /// Removes person if turns reach zero.
+        /// Throws if empty.
+        /// </summary>
+        public Person GetNextPerson()
+        {
+            if (_list.Count == 0)
+                throw new InvalidOperationException("The queue is empty.");
+
+            var entry = _list[0];
+            _list.RemoveAt(0);
+
+            var person = entry.Person;
+
+            // Make copy for returning state before decrement
+            var returnPerson = new Person(person.Name, person.Turns);
+
+            if (person.Turns > 0)
+            {
+                person.Turns--;
+            }
+
+            if (person.Turns != 0)
+            {
+                // Re-insert person maintaining priority order
+                var newEntry = new PriorityEntry(person, entry.Priority);
+                int index = _list.BinarySearch(newEntry);
+                if (index < 0) index = ~index;
+                _list.Insert(index, newEntry);
+            }
+
+            return returnPerson;
+        }
     }
 }
